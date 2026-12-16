@@ -44,3 +44,31 @@ if (card) {
     body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap");
   }));
 }
+
+// Scroll progress
+const prog = document.querySelector(".progress i");
+if (prog) {
+  const upd = () => { const h = document.documentElement.scrollHeight - innerHeight; prog.style.setProperty("--p", h > 0 ? Math.min(1, scrollY / h).toFixed(4) : 0); };
+  addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd); upd();
+}
+// Oversized section numbers (decorative)
+document.querySelectorAll(".section-head .kicker").forEach((k) => {
+  const m = k.textContent.trim().match(/^(\d{2})\s*\/|^(\d)-/);
+  if (!m) return;
+  const g = document.createElement("span");
+  g.className = "ghost"; g.setAttribute("aria-hidden", "true");
+  g.textContent = m[1] || "0" + m[2];
+  k.parentElement.appendChild(g);
+});
+// Stagger reveals among siblings
+document.querySelectorAll(".reveal").forEach((el) => {
+  const sibs = [...el.parentElement.children].filter((c) => c.classList.contains("reveal"));
+  const i = sibs.indexOf(el);
+  if (i > 0) el.style.setProperty("--d", Math.min(i, 5) * 0.08 + "s");
+});
+// Keep the active nav pill in view on the mobile pill row
+const navRow = document.querySelector(".nav-links");
+new MutationObserver(() => {
+  const a = navRow && navRow.querySelector("a.active");
+  if (a && navRow.scrollWidth > navRow.clientWidth) navRow.scrollTo({ left: a.offsetLeft - navRow.clientWidth / 2 + a.offsetWidth / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}).observe(navRow || document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
